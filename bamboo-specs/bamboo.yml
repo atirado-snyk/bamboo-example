@@ -1,0 +1,68 @@
+# bamboo.yml
+---
+version: 2
+plan:
+  project-key: SNYK
+  key: SNYKSCAN
+  name: Snyk Security Scans
+
+variables:
+  DOCKER_IMAGE_NAME: "snyk/bamboo-example"
+  DOCKER_IMAGE_TAG: "latest"
+
+stages:
+  - Snyk SCA Scan:
+      jobs:
+        - Scan Dependencies:
+            tasks:
+              - checkout:
+                  description: "Checkout repository"
+              - script:
+                  interpreter: "bash"
+                  scripts:
+                    - |
+                      echo "--- Installing dependencies ---"
+                      npm install
+                      echo "--- Running Snyk Open Source Scan ---"
+                      snyk test --all-projects --sarif-file-output=snyk-sca.sarif || true
+            artifacts:
+              - name: Snyk SCA Report
+                location: .
+                pattern: snyk-sca.sarif
+
+  - Snyk Code Scan:
+      jobs:
+        - Scan Code:
+            tasks:
+              - checkout:
+                  description: "Checkout repository"
+              - script:
+                  interpreter: "bash"
+                  scripts:
+                    - |
+                      echo "--- Running Snyk Code Scan ---"
+                      snyk code test --sarif-file-output=snyk-code.sarif || true
+            artifacts:
+              - name: Snyk Code Report
+                location: .
+                pattern: snyk-code.sarif
+
+  - Snyk Container Scan:
+      jobs:
+        - Scan Container:
+            tasks:
+              - checkout:
+                  description: "Checkout repository"
+              - script:
+                  interpreter: "bash"
+                  scripts:
+                    - |
+                      echo "--- Building Docker image ---"
+                      docker build -t ${bamboo.DOCKER_IMAGE_NAME}:${bamboo.DOCKER_IMAGE_TAG} .
+                      echo "--- Running Snyk Container Scan ---"
+                      snyk container test ${bamboo.DOCKER_IMAGE_NAME}:${bamboo.DOCKER_IMAGE_TAG} --file=Dockerfile --sarif-file-output=snyk-container.sarif || true
+            artifacts:
+              - name: Snyk Container Report
+                location: .
+                pattern: snyk-container.sarif
+
