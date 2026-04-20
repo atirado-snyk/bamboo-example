@@ -22,7 +22,7 @@ stages:
                   scripts:
                     - |
                       echo "--- Installing dependencies ---"
-                      npm install
+                      npm -g install snyk snyk-to-html
                       echo "--- Running Snyk Open Source Scan ---"
                       snyk test --all-projects --sarif-file-output=snyk-sca.sarif || true
             artifacts:

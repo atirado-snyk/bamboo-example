@@ -1,0 +1,4 @@
+project_id    = "your-gcp-project-id"
+region        = "australia-southeast1"
+instance_name = "bamboo-production"
+owner_label   = "your-name"

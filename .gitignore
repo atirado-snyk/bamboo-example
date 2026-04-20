@@ -1,0 +1,22 @@
+# Local .terraform folder (contains downloaded modules and providers)
+.terraform/
+
+# State files (contains your entire infrastructure in plain text - HIGHLY SENSITIVE)
+*.tfstate
+*.tfstate.*
+
+# Crash logs
+crash.log
+
+# Variables files (The ones with your actual values)
+*.tfvars
+*.tfvars.json
+
+# Override files
+override.tf
+override.tf.json
+_override.tf
+
+# CLI configuration
+.terraformrc
+terraform.rc
